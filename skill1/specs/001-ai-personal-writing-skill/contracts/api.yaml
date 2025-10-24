@@ -1,0 +1,1324 @@
+openapi: 3.0.3
+info:
+  title: AI Personal Writing Assistant API
+  description: API for AI-powered personal writing style assistant that generates content adapted for different social media platforms
+  version: 1.0.0
+  contact:
+    name: AI Writing Assistant Team
+    email: support@aiwriting-assistant.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+  - url: https://api.aiwriting-assistant.com
+    description: Production server
+
+tags:
+  - name: Users
+    description: User management operations
+  - name: Style Profiles
+    description: Writing style profile management
+  - name: Content
+    description: Content creation and management
+  - name: Platforms
+    description: Platform template and configuration
+  - name: Analysis
+    description: Style analysis and quality assessment
+
+paths:
+  # User Management
+  /users:
+    post:
+      tags:
+        - Users
+      summary: Create a new user
+      description: Register a new user account
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security: []
+
+  /users/{userId}:
+    get:
+      tags:
+        - Users
+      summary: Get user profile
+      description: Retrieve user profile information
+      operationId: getUserProfile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+    put:
+      tags:
+        - Users
+      summary: Update user profile
+      description: Update user profile information
+      operationId: updateUserProfile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User profile updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+  # Style Profiles
+  /users/{userId}/style-profiles:
+    get:
+      tags:
+        - Style Profiles
+      summary: List user style profiles
+      description: Get all style profiles for a user
+      operationId: listStyleProfiles
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Style profiles retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StyleProfile'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+    post:
+      tags:
+        - Style Profiles
+      summary: Create style profile
+      description: Create a new writing style profile
+      operationId: createStyleProfile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStyleProfileRequest'
+      responses:
+        '201':
+          description: Style profile created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StyleProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+  /users/{userId}/style-profiles/{profileId}:
+    get:
+      tags:
+        - Style Profiles
+      summary: Get style profile
+      description: Retrieve specific style profile details
+      operationId: getStyleProfile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Style profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StyleProfile'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+    post:
+      tags:
+        - Style Profiles
+      summary: Train style profile
+      description: Train or retrain the style profile with new samples
+      operationId: trainStyleProfile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainStyleProfileRequest'
+      responses:
+        '200':
+          description: Training started successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+  # Content Management
+  /content:
+    post:
+      tags:
+        - Content
+      summary: Generate content
+      description: Generate content for multiple platforms based on user input and style profile
+      operationId: generateContent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateContentRequest'
+      responses:
+        '200':
+          description: Content generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateContentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+        - BearerAuth: []
+
+  /content/{contentId}:
+    get:
+      tags:
+        - Content
+      summary: Get content details
+      description: Retrieve detailed information about generated content
+      operationId: getContent
+      parameters:
+        - name: contentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Content retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentDetails'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+    put:
+      tags:
+        - Content
+      summary: Update content
+      description: Update generated content with user modifications
+      operationId: updateContent
+      parameters:
+        - name: contentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateContentRequest'
+      responses:
+        '200':
+          description: Content updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentDetails'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+  /content/{contentId}/publish:
+    post:
+      tags:
+        - Content
+      summary: Publish content
+      description: Publish generated content to specified platforms
+      operationId: publishContent
+      parameters:
+        - name: contentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishContentRequest'
+      responses:
+        '200':
+          description: Content published successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishContentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth: []
+
+  # Platform Templates
+  /platforms:
+    get:
+      tags:
+        - Platforms
+      summary: List supported platforms
+      description: Get list of all supported social media platforms
+      operationId: listPlatforms
+      responses:
+        '200':
+          description: Platforms retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlatformTemplate'
+      security: []
+
+  /platforms/{platformCode}:
+    get:
+      tags:
+        - Platforms
+      summary: Get platform template
+      description: Get detailed template information for a specific platform
+      operationId: getPlatformTemplate
+      parameters:
+        - name: platformCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Platform template retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformTemplate'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security: []
+
+  # Analysis
+  /analysis/style:
+    post:
+      tags:
+        - Analysis
+      summary: Analyze writing style
+      description: Analyze text to extract writing style characteristics
+      operationId: analyzeStyle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StyleAnalysisRequest'
+      responses:
+        '200':
+          description: Style analysis completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StyleAnalysisResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      security:
+        - BearerAuth: []
+
+  /analysis/quality:
+    post:
+      tags:
+        - Analysis
+      summary: Assess content quality
+      description: Assess the quality of generated content across multiple dimensions
+      operationId: assessQuality
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QualityAssessmentRequest'
+      responses:
+        '200':
+          description: Quality assessment completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QualityAssessmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      security:
+        - BearerAuth: []
+
+  # WebSocket for real-time content generation
+  /ws/generate:
+    get:
+      tags:
+        - Content
+      summary: Real-time content generation
+      description: WebSocket endpoint for real-time content generation with streaming responses
+      operationId: generateContentStream
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: profileId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '101':
+          description: WebSocket connection established
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  schemas:
+    # User Schemas
+    UserProfile:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        preferences:
+          $ref: '#/components/schemas/UserPreferences'
+      required:
+        - user_id
+        - username
+        - created_at
+        - updated_at
+
+    CreateUserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: '^[a-zA-Z0-9_]+$'
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        preferences:
+          $ref: '#/components/schemas/UserPreferences'
+      required:
+        - username
+        - password
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        preferences:
+          $ref: '#/components/schemas/UserPreferences'
+
+    UserPreferences:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [zh-CN, en-US]
+          default: zh-CN
+        default_platforms:
+          type: array
+          items:
+            type: string
+            enum: [weibo, wechat_moments, linkedin, twitter, zhihu]
+        auto_save:
+          type: boolean
+          default: true
+        quality_threshold:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+          default: 0.8
+        ui_theme:
+          type: string
+          enum: [light, dark, auto]
+          default: auto
+        notification_settings:
+          $ref: '#/components/schemas/NotificationSettings'
+
+    NotificationSettings:
+      type: object
+      properties:
+        generation_complete:
+          type: boolean
+          default: true
+        post_published:
+          type: boolean
+          default: true
+        error_alerts:
+          type: boolean
+          default: true
+
+    # Style Profile Schemas
+    StyleProfile:
+      type: object
+      properties:
+        profile_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        profile_name:
+          type: string
+        version:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        sample_count:
+          type: integer
+        accuracy_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        model_status:
+          type: string
+          enum: [draft, training, active, updating, archived]
+      required:
+        - profile_id
+        - user_id
+        - profile_name
+        - version
+        - created_at
+        - updated_at
+        - sample_count
+        - accuracy_score
+        - model_status
+
+    CreateStyleProfileRequest:
+      type: object
+      properties:
+        profile_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        writing_samples:
+          type: array
+          items:
+            type: string
+          minItems: 5
+          maxItems: 100
+        description:
+          type: string
+          maxLength: 500
+      required:
+        - profile_name
+        - writing_samples
+
+    TrainStyleProfileRequest:
+      type: object
+      properties:
+        writing_samples:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 50
+        increment_training:
+          type: boolean
+          default: true
+      required:
+        - writing_samples
+
+    TrainingStatus:
+      type: object
+      properties:
+        training_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [started, in_progress, completed, failed]
+        progress_percentage:
+          type: number
+          minimum: 0
+          maximum: 100
+        estimated_completion:
+          type: string
+          format: date-time
+        error_message:
+          type: string
+      required:
+        - training_id
+        - status
+        - progress_percentage
+
+    # Content Schemas
+    GenerateContentRequest:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        style_profile_id:
+          type: string
+          format: uuid
+        original_text:
+          type: string
+          minLength: 10
+          maxLength: 10000
+        content_type:
+          type: string
+          enum: [life_sharing, product_review, opinion, promotion]
+        target_platforms:
+          type: array
+          items:
+            type: string
+            enum: [weibo, wechat_moments, linkedin, twitter, zhihu]
+          minItems: 1
+        tone_preference:
+          type: string
+          enum: [casual, professional, enthusiastic, neutral, humorous]
+        custom_instructions:
+          type: string
+          maxLength: 500
+        include_hashtags:
+          type: boolean
+          default: true
+        include_mentions:
+          type: boolean
+          default: false
+      required:
+        - user_id
+        - style_profile_id
+        - original_text
+        - content_type
+        - target_platforms
+
+    GenerateContentResponse:
+      type: object
+      properties:
+        content_id:
+          type: string
+          format: uuid
+        generated_content:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/PlatformContent'
+        quality_scores:
+          $ref: '#/components/schemas/QualityScores'
+        processing_time_ms:
+          type: integer
+        suggestions:
+          type: array
+          items:
+            type: string
+      required:
+        - content_id
+        - generated_content
+        - quality_scores
+
+    PlatformContent:
+      type: object
+      properties:
+        formatted_text:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        mentions:
+          type: array
+          items:
+            type: string
+        character_count:
+          type: integer
+        estimated_engagement:
+          type: string
+          enum: [low, medium, high]
+        compliance_status:
+          type: string
+          enum: [compliant, warning, non_compliant]
+      required:
+        - formatted_text
+        - character_count
+        - compliance_status
+
+    ContentDetails:
+      type: object
+      properties:
+        content_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        original_text:
+          type: string
+        generated_content:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/PlatformContent'
+        content_type:
+          type: string
+        status:
+          type: string
+          enum: [draft, generated, published, archived]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        quality_scores:
+          $ref: '#/components/schemas/QualityScores'
+        platform_feedback:
+          type: object
+          additionalProperties:
+            type: object
+      required:
+        - content_id
+        - user_id
+        - original_text
+        - content_type
+        - status
+        - created_at
+        - updated_at
+
+    UpdateContentRequest:
+      type: object
+      properties:
+        platform_modifications:
+          type: object
+          additionalProperties:
+            type: string
+        feedback:
+          type: string
+          maxLength: 1000
+        regenerates_platforms:
+          type: array
+          items:
+            type: string
+
+    PublishContentRequest:
+      type: object
+      properties:
+        platforms:
+          type: array
+          items:
+            type: string
+            enum: [weibo, wechat_moments, linkedin, twitter, zhihu]
+          minItems: 1
+        schedule_time:
+          type: string
+          format: date-time
+        media_files:
+          type: array
+          items:
+            type: string
+            format: uri
+      required:
+        - platforms
+
+    PublishContentResponse:
+      type: object
+      properties:
+        publish_results:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/PublishResult'
+        overall_status:
+          type: string
+          enum: [success, partial_success, failed]
+      required:
+        - publish_results
+        - overall_status
+
+    PublishResult:
+      type: object
+      properties:
+        platform:
+          type: string
+        status:
+          type: string
+          enum: [success, failed, pending]
+        platform_post_id:
+          type: string
+        published_url:
+          type: string
+          format: uri
+        error_message:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+      required:
+        - platform
+        - status
+
+    # Platform Templates
+    PlatformTemplate:
+      type: object
+      properties:
+        template_id:
+          type: string
+          format: uuid
+        platform_name:
+          type: string
+        platform_code:
+          type: string
+        version:
+          type: string
+        is_active:
+          type: boolean
+        constraints:
+          $ref: '#/components/schemas/PlatformConstraints'
+        formatting_rules:
+          $ref: '#/components/schemas/FormattingRules'
+        hashtag_rules:
+          $ref: '#/components/schemas/HashtagRules'
+        media_rules:
+          $ref: '#/components/schemas/MediaRules'
+      required:
+        - template_id
+        - platform_name
+        - platform_code
+        - version
+        - is_active
+        - constraints
+
+    PlatformConstraints:
+      type: object
+      properties:
+        max_character_length:
+          type: integer
+        min_character_length:
+          type: integer
+        max_hashtags:
+          type: integer
+        max_hashtag_length:
+          type: integer
+        max_mentions:
+          type: integer
+        allowed_media_types:
+          type: array
+          items:
+            type: string
+        max_media_size_mb:
+          type: integer
+        rate_limit_per_hour:
+          type: integer
+        forbidden_content:
+          type: array
+          items:
+            type: string
+      required:
+        - max_character_length
+
+    FormattingRules:
+      type: object
+      properties:
+        line_break_style:
+          type: string
+          enum: [single, double, none]
+        emoji_usage:
+          type: string
+          enum: [allowed, limited, discouraged]
+        link_format:
+          type: string
+        mention_format:
+          type: string
+        paragraph_style:
+          type: string
+          enum: [compact, spaced, custom]
+
+    HashtagRules:
+      type: object
+      properties:
+        placement:
+          type: string
+          enum: [inline, end, mixed]
+        format:
+          type: string
+          pattern: '^#[\\w]+$'
+        max_per_post:
+          type: integer
+        min_length:
+          type: integer
+        max_length:
+          type: integer
+        trending_integration:
+          type: boolean
+
+    MediaRules:
+      type: object
+      properties:
+        supported_formats:
+          type: array
+          items:
+            type: string
+        max_file_size_mb:
+          type: integer
+        max_count_per_post:
+          type: integer
+        placement_rules:
+          type: string
+        auto_alt_text:
+          type: boolean
+
+    # Analysis Schemas
+    StyleAnalysisRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 50
+          maxLength: 5000
+        analysis_depth:
+          type: string
+          enum: [basic, detailed, comprehensive]
+          default: detailed
+        include_suggestions:
+          type: boolean
+          default: true
+        comparison_profile_id:
+          type: string
+          format: uuid
+      required:
+        - text
+
+    StyleAnalysisResponse:
+      type: object
+      properties:
+        analysis_id:
+          type: string
+          format: uuid
+        linguistic_features:
+          $ref: '#/components/schemas/LinguisticFeatures'
+        sentiment_analysis:
+          $ref: '#/components/schemas/SentimentAnalysis'
+        readability_metrics:
+          $ref: '#/components/schemas/ReadabilityMetrics'
+        vocabulary_analysis:
+          $ref: '#/components/schemas/VocabularyAnalysis'
+        sentence_structure:
+          $ref: '#/components/schemas/SentenceStructure'
+        style_similarity_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        suggestions:
+          type: array
+          items:
+            type: string
+      required:
+        - analysis_id
+        - linguistic_features
+        - style_similarity_score
+
+    QualityAssessmentRequest:
+      type: object
+      properties:
+        content_id:
+          type: string
+          format: uuid
+        platform_contents:
+          type: object
+          additionalProperties:
+            type: string
+        assessment_criteria:
+          type: array
+          items:
+            type: string
+            enum: [style_consistency, grammar_correctness, platform_compliance, engagement_potential, readability]
+        style_profile_id:
+          type: string
+          format: uuid
+      required:
+        - content_id
+        - platform_contents
+
+    QualityAssessmentResponse:
+      type: object
+      properties:
+        assessment_id:
+          type: string
+          format: uuid
+        overall_quality_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        quality_scores:
+          $ref: '#/components/schemas/QualityScores'
+        detailed_feedback:
+          type: object
+          additionalProperties:
+            type: object
+        improvement_suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImprovementSuggestion'
+      required:
+        - assessment_id
+        - overall_quality_score
+        - quality_scores
+
+    QualityScores:
+      type: object
+      properties:
+        style_similarity:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        grammar_correctness:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        readability_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        engagement_prediction:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        platform_compliance:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        overall_quality:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+      required:
+        - style_similarity
+        - grammar_correctness
+        - overall_quality
+
+    ImprovementSuggestion:
+      type: object
+      properties:
+        category:
+          type: string
+          enum: [style, grammar, structure, platform_specific, engagement]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        description:
+          type: string
+        specific_change:
+          type: string
+        expected_impact:
+          type: string
+      required:
+        - category
+        - priority
+        - description
+
+    LinguisticFeatures:
+      type: object
+      properties:
+        average_sentence_length:
+          type: number
+        sentence_length_variance:
+          type: number
+        vocabulary_richness:
+          type: number
+        part_of_speech_distribution:
+          type: object
+          additionalProperties:
+            type: number
+        punctuation_patterns:
+          type: object
+          additionalProperties:
+            type: number
+        formality_level:
+          type: string
+          enum: [very_informal, informal, neutral, formal, very_formal]
+
+    SentimentAnalysis:
+      type: object
+      properties:
+        overall_sentiment:
+          type: string
+          enum: [very_negative, negative, neutral, positive, very_positive]
+        sentiment_score:
+          type: number
+          minimum: -1.0
+          maximum: 1.0
+        confidence:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        emotions:
+          type: object
+          additionalProperties:
+            type: number
+
+    ReadabilityMetrics:
+      type: object
+      properties:
+        flesch_kincaid_grade:
+          type: number
+        flesch_reading_ease:
+          type: number
+        gunning_fog_index:
+          type: number
+        coleman_liau_index:
+          type: number
+        average_words_per_sentence:
+          type: number
+        average_syllables_per_word:
+          type: number
+
+    VocabularyAnalysis:
+      type: object
+      properties:
+        unique_words_count:
+          type: integer
+        total_words_count:
+          type: integer
+        lexical_diversity:
+          type: number
+        most_frequent_words:
+          type: array
+          items:
+            type: string
+        rare_words:
+          type: array
+          items:
+            type: string
+        technical_terms:
+          type: array
+          items:
+            type: string
+
+    SentenceStructure:
+      type: object
+      properties:
+        simple_sentences_ratio:
+          type: number
+        compound_sentences_ratio:
+          type: number
+        complex_sentences_ratio:
+          type: number
+        average_clauses_per_sentence:
+          type: number
+        passive_voice_percentage:
+          type: number
+        question_frequency:
+          type: number
+
+  # Response Schemas
+  responses:
+    BadRequest:
+      description: Bad request - invalid input parameters
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: object
+                additionalProperties:
+                  type: string
+            required:
+              - error
+
+    Unauthorized:
+      description: Unauthorized - authentication required
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+            required:
+              - error
+              - message
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              resource_type:
+                type: string
+              resource_id:
+                type: string
+            required:
+              - error
+              - resource_type
+              - resource_id
+
+    Conflict:
+      description: Resource conflict - resource already exists
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              conflict_field:
+                type: string
+              existing_value:
+                type: string
+            required:
+              - error
+              - conflict_field
+
+  # Security Schemes
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+# API Documentation Information
+externalDocs:
+  description: Detailed API documentation and guides
+  url: https://docs.aiwriting-assistant.com

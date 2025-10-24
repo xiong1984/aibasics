@@ -1,0 +1,57 @@
+# AI/ML Core
+transformers>=4.21.0
+torch>=1.12.0
+scikit-learn>=1.1.0
+sentence-transformers>=2.2.0
+spacy>=3.4.0
+
+# NLP
+nltk>=3.7
+jieba>=0.42.1
+langchain>=0.0.200
+
+# Web Framework
+fastapi>=0.85.0
+uvicorn[standard]>=0.18.0
+streamlit>=1.12.0
+websockets>=10.4
+
+# Database & Storage
+sqlalchemy>=1.4.0
+alembic>=1.8.0
+redis>=4.3.0
+aiosqlite>=0.17.0
+
+# Authentication & Security
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.5
+
+# Platform APIs
+tweepy>=4.14.0
+wechatpy>=1.8.18
+linkedin-api>=0.2.0
+requests>=2.28.0
+
+# Data Processing & Validation
+pydantic>=1.10.0
+pandas>=1.5.0
+numpy>=1.21.0
+
+# Utilities
+python-dotenv>=0.19.0
+click>=8.1.0
+rich>=12.6.0
+typer>=0.6.1
+
+# Development
+black>=22.8.0
+flake8>=5.0.0
+isort>=5.10.0
+mypy>=0.991
+
+# Testing
+pytest>=7.1.0
+pytest-asyncio>=0.19.0
+pytest-cov>=3.0.0
+httpx>=0.23.0
